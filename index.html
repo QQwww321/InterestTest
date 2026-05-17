@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>发现你的世界 🌟</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;background:linear-gradient(135deg,#FFF0F5 0%,#F0F0FF 50%,#F0FFF8 100%);min-height:100vh;color:#333}
+.screen{display:none;min-height:100vh;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+.screen.active{display:flex}
+
+/* ── WELCOME ── */
+#welcome-screen{text-align:center}
+.w-emoji{font-size:72px;margin-bottom:16px;display:inline-block;animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.w-title{font-size:2.4rem;font-weight:900;background:linear-gradient(135deg,#FF6B9D,#9B59B6,#5C9BFF);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:10px}
+.w-sub{font-size:1.05rem;color:#666;line-height:1.7;max-width:360px;margin:0 auto 24px}
+.w-badges{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:36px}
+.badge{background:#fff;padding:7px 16px;border-radius:20px;font-size:0.88rem;color:#555;box-shadow:0 2px 10px rgba(0,0,0,0.08)}
+.btn-start{background:linear-gradient(135deg,#FF6B9D,#9B59B6);color:#fff;border:none;padding:18px 52px;border-radius:50px;font-size:1.15rem;font-weight:700;cursor:pointer;box-shadow:0 8px 28px rgba(255,107,157,0.4);transition:transform .2s,box-shadow .2s}
+.btn-start:hover{transform:translateY(-3px);box-shadow:0 12px 36px rgba(255,107,157,0.5)}
+.btn-start:active{transform:translateY(0)}
+
+/* ── QUIZ ── */
+#quiz-screen{justify-content:flex-start;padding:0}
+.quiz-top{width:100%;max-width:660px;margin:0 auto;padding:18px 20px 0}
+.prog-wrap{background:rgba(255,255,255,0.65);border-radius:8px;height:7px;overflow:hidden;margin-bottom:6px}
+.prog-bar{height:100%;background:linear-gradient(90deg,#FF6B9D,#9B59B6);border-radius:8px;transition:width .5s ease}
+.prog-text{font-size:0.82rem;color:#999;text-align:right;margin-bottom:2px}
+.mod-label{font-size:0.83rem;color:#9B59B6;font-weight:700;letter-spacing:.3px;margin-bottom:14px}
+.q-card{background:#fff;border-radius:24px;padding:26px 24px;max-width:660px;width:calc(100% - 32px);margin:12px auto;box-shadow:0 6px 36px rgba(0,0,0,0.07);animation:slideIn .35s ease}
+@keyframes slideIn{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:translateX(0)}}
+.q-text{font-size:1.15rem;font-weight:700;color:#222;margin-bottom:6px;line-height:1.55}
+.q-hint{font-size:0.88rem;color:#aaa;margin-bottom:18px;font-style:italic}
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{background:#F9F7FF;border:2px solid transparent;border-radius:15px;padding:13px 16px;text-align:left;cursor:pointer;font-size:0.97rem;color:#333;transition:all .2s;display:flex;align-items:center;gap:8px;line-height:1.4}
+.opt:hover{background:#EDE8FF;border-color:#9B59B6;transform:translateX(4px)}
+.opt.selected{background:linear-gradient(135deg,#FFF0F7,#EDE8FF);border-color:#FF6B9D;font-weight:600;color:#7D3C98}
+.opt .check{width:20px;height:20px;border-radius:6px;border:2px solid #ccc;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.opt.selected .check{background:#FF6B9D;border-color:#FF6B9D;color:#fff}
+.btn-next{margin-top:18px;background:linear-gradient(135deg,#FF6B9D,#9B59B6);color:#fff;border:none;padding:14px;border-radius:50px;font-size:1rem;font-weight:700;cursor:pointer;width:100%;box-shadow:0 4px 18px rgba(155,89,182,0.3);transition:all .2s}
+.btn-next:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 24px rgba(155,89,182,0.4)}
+.btn-next:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+/* ── CALCULATING ── */
+#calculating-screen{text-align:center}
+.calc-anim{font-size:56px;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.2);opacity:.7}}
+.calc-text{font-size:1.2rem;color:#888;margin-top:18px;font-weight:500}
+.calc-dots span{animation:blink 1.4s infinite}
+.calc-dots span:nth-child(2){animation-delay:.2s}
+.calc-dots span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:0}40%{opacity:1}}
+
+/* ── RESULT ── */
+#result-screen{justify-content:flex-start;padding:20px 16px 60px}
+.res-wrap{max-width:660px;width:100%}
+.res-hero{text-align:center;margin-bottom:20px;animation:fadeUp .6s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:translateY(0)}}
+.res-congrats{font-size:.9rem;color:#aaa;margin-bottom:8px}
+.res-combo{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.res-main-block{text-align:center}
+.res-main-emoji{font-size:4rem;line-height:1}
+.res-main-name{font-size:1.9rem;font-weight:900;background:linear-gradient(135deg,#FF6B9D,#9B59B6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.res-plus{font-size:1.6rem;color:#ddd;font-weight:300;align-self:center}
+.res-sub-block{text-align:center;opacity:.85}
+.res-sub-emoji{font-size:2.4rem;line-height:1}
+.res-sub-name{font-size:1.1rem;font-weight:700;color:#9B59B6}
+.res-sub-label{font-size:.78rem;color:#bbb}
+.res-tagline{font-size:.95rem;color:#888;font-style:italic;margin-top:6px}
+
+.res-card{background:#fff;border-radius:22px;padding:22px;margin-bottom:14px;box-shadow:0 4px 18px rgba(0,0,0,0.06)}
+.res-card-title{font-size:.78rem;font-weight:800;color:#9B59B6;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.res-portrait{font-size:.97rem;line-height:1.85;color:#333}
+.res-secondary{margin-top:12px;padding-top:12px;border-top:1px dashed #EEE;font-size:.9rem;color:#777;line-height:1.7}
+
+.strengths{list-style:none;display:flex;flex-direction:column;gap:8px}
+.strength-item{display:flex;align-items:flex-start;gap:10px;font-size:.95rem;color:#333;line-height:1.55}
+.s-dot{width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,#FF6B9D,#9B59B6);flex-shrink:0;margin-top:6px}
+
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.act-item{background:linear-gradient(135deg,#FFF5F9,#F5F0FF);border-radius:12px;padding:11px 12px;font-size:.88rem;color:#333;line-height:1.45}
+
+/* interest tags */
+.tag-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.tag{padding:6px 14px;border-radius:20px;font-size:.85rem;font-weight:600;line-height:1}
+.tag-interest{background:linear-gradient(135deg,#FFF0F7,#EDE8FF);color:#9B59B6;border:1.5px solid #E8D5F5}
+.tag-career{background:linear-gradient(135deg,#FFF8E7,#FFF0E0);color:#C0620A;border:1.5px solid #F5DFB5}
+
+/* direction card two-column layout */
+.dir-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.dir-col-title{font-size:.78rem;font-weight:800;letter-spacing:1px;margin-bottom:10px}
+.dir-col-title.interest-title{color:#9B59B6}
+.dir-col-title.career-title{color:#C0620A}
+
+.encourage-card{background:linear-gradient(135deg,#FF6B9D,#9B59B6,#6C63FF);border-radius:22px;padding:26px;text-align:center;color:#fff;margin-bottom:14px;box-shadow:0 8px 28px rgba(155,89,182,0.38)}
+.encourage-text{font-size:1.05rem;line-height:1.75;font-weight:500}
+
+.btn-restart{background:#fff;color:#9B59B6;border:2.5px solid #9B59B6;padding:14px;border-radius:50px;font-size:1rem;font-weight:700;cursor:pointer;width:100%;transition:all .2s;margin-bottom:10px}
+.btn-restart:hover{background:#9B59B6;color:#fff}
+.share-tip{text-align:center;font-size:.82rem;color:#bbb;margin-top:6px}
+
+/* mode badges */
+.mode-badge{display:inline-block;padding:6px 18px;border-radius:20px;font-size:.88rem;font-weight:700;margin-bottom:12px}
+.mode-dual{background:linear-gradient(135deg,#FFF0F7,#EDE8FF);color:#9B59B6;border:1.5px solid #D9ACFF}
+.mode-distinctive{background:linear-gradient(135deg,#FFF8E0,#FFECCC);color:#C0620A;border:1.5px solid #F5C97A}
+.mode-note{margin-top:12px;padding:12px;background:#F9F7FF;border-radius:12px;font-size:.88rem;color:#666;line-height:1.65;border-left:3px solid #9B59B6}
+
+/* score bar strip */
+.score-strip{margin-top:12px;padding-top:12px;border-top:1px dashed #EEE}
+.score-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.8rem;color:#888}
+.score-bar-bg{flex:1;height:6px;background:#F0F0F0;border-radius:4px;overflow:hidden}
+.score-bar-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,#FF6B9D,#9B59B6);transition:width .8s ease}
+
+/* confetti */
+.confetti-wrap{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999;overflow:hidden}
+.cf{position:absolute;top:-12px;width:9px;height:9px;border-radius:2px;animation:cfFall linear forwards}
+@keyframes cfFall{0%{transform:translateY(0) rotate(0deg);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+
+@media(max-width:480px){
+  .w-title{font-size:2rem}
+  .res-main-name{font-size:1.6rem}
+  .acts{grid-template-columns:1fr}
+  .dir-grid{grid-template-columns:1fr}
+  .q-text{font-size:1.05rem}
+}
+</style>
+</head>
+<body>
+
+<!-- WELCOME -->
+<div id="welcome-screen" class="screen active">
+  <div class="w-emoji">🌟</div>
+  <h1 class="w-title">发现你的世界</h1>
+  <p class="w-sub">这不是考试，是一场属于你的自我探险。<br>准备好了吗？让我们出发吧！</p>
+  <div class="w-badges">
+    <span class="badge">🎯 28道趣味题目</span>
+    <span class="badge">⏱️ 约10分钟</span>
+    <span class="badge">🌈 9种独特人格</span>
+  </div>
+  <button class="btn-start" onclick="startQuiz()">开始探险 →</button>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz-screen" class="screen">
+  <div class="quiz-top">
+    <div class="prog-text" id="prog-text"></div>
+    <div class="prog-wrap"><div class="prog-bar" id="prog-bar"></div></div>
+    <div class="mod-label" id="mod-label"></div>
+  </div>
+  <div class="q-card" id="q-card"></div>
+</div>
+
+<!-- CALCULATING -->
+<div id="calculating-screen" class="screen">
+  <div class="calc-anim">🔮</div>
+  <div class="calc-text">正在分析你的答案<span class="calc-dots"><span>.</span><span>.</span><span>.</span></span></div>
+</div>
+
+<!-- RESULT -->
+<div id="result-screen" class="screen">
+  <div class="confetti-wrap" id="confetti-wrap"></div>
+  <div class="res-wrap" id="res-wrap"></div>
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────────
+
+const TYPES = [
+  {
+    id:0, emoji:'🎨', name:'织梦者',
+    tagline:'用美与故事，编织你独特的内心世界',
+    portrait:'你拥有一双能发现美的眼睛，和一颗感受丰富的心。对你来说，生活不只是普通的日子——颜色、声音、故事，都能轻易打动你。你习惯用创作来表达自己，写下一段文字、画出一幅画，就是你和世界说话的方式。很多人可能不太理解你的感受，但这恰恰说明你拥有他们没有的那份敏锐与珍贵。',
+    strengths:['能捕捉到别人忽略的细节和美好','拥有独特的审美眼光，作品有自己的风格','感受力强，容易被打动，也容易感动他人','创作时能完全沉浸，做出真正用心的东西'],
+    interests:['绘画与插画','写作与故事创作','摄影与视觉艺术','音乐创作','戏剧与影视'],
+    careers:['艺术家 / 插画师','作家 / 编剧','导演 / 摄影师','游戏设计师','品牌创意总监'],
+    activities:['🖌️ 尝试水彩、彩铅或数字绘画','📔 写一个短篇故事或画一部小漫画','📸 用手机学摄影，给生活中的美留影','🎵 试着给一首歌编写歌词或哼一段旋律','📖 做一本充满创意的手账或灵感本','🎬 拍一个小视频，给喜欢的故事创作脚本'],
+    encouragement:'你的感受力是天赋，不是软弱。继续用你的方式去表达，世界需要你带来的这份美。✨'
+  },
+  {
+    id:1, emoji:'🔬', name:'解码者',
+    tagline:'用逻辑与好奇心，解开世界的秘密',
+    portrait:'你脑子里装着一个问号工厂——为什么天空是蓝的？为什么代码这样运行？为什么人会这样想？你不满足于表面的答案，总想搞清楚一切背后的原理。这种追问精神，正是推动人类进步的最重要力量之一。你有着超强的逻辑思维，解决难题对你来说不是负担，而是一种乐趣。',
+    strengths:['逻辑思维超强，善于找到问题的规律','好奇心旺盛，对未知有强烈的探索欲','专注力强，遇到难题不轻易放弃','思维严谨，不喜欢模糊的答案'],
+    interests:['科学实验','数学与逻辑','编程与计算机','天文与宇宙','自然探索与生物'],
+    careers:['科学家 / 研究员','工程师','程序员 / 算法工程师','数据分析师','医学研究者'],
+    activities:['🧪 在家里用简单材料做科学小实验','💻 学习Scratch或Python，写第一个小程序','🌌 下载星象APP，认识夜空中的星座','🧩 挑战数独、逻辑谜题或解谜游戏','📚 读一本科普读物，比如关于宇宙或大脑的','🔭 找你们城市的科技馆或天文台，去参观一次'],
+    encouragement:'你对世界的好奇心是一种超能力，那些困扰你的"为什么"，总有一天会成为你最厉害的答案。🔍'
+  },
+  {
+    id:2, emoji:'🤝', name:'共鸣者',
+    tagline:'用理解与温暖，连接每一颗心',
+    portrait:'你天生就能感受到别人的情绪——朋友不开心，你会心里也跟着沉；有人需要帮助，你是第一个出手的那个。你不只是在听别人说话，你是真的在"感受"他们。这种共情能力非常珍贵，让你在人群中自然成为那个被信任、被依赖的人。',
+    strengths:['共情力强，能真正理解别人的感受','善于倾听，让人感到被接纳和理解','关系中敏感细腻，能注意到细微的情绪变化','帮助他人时充满耐心，不轻易放弃'],
+    interests:['心理学与情感探索','照顾动物与植物','志愿服务与公益','教导和陪伴他人','阅读与人文故事'],
+    careers:['心理咨询师','教师 / 儿童教育','社会工作者','医护人员','公益组织工作者'],
+    activities:['🐾 参与照顾学校或社区的小动物','📝 写一篇关于身边人的故事或小传','🌱 种一盆植物，细心照顾它的成长','🤲 参加学校或社区的志愿活动','💌 给一位好友或家人写一封真诚的信','📖 读一些关于心理学或人类情感的有趣书籍'],
+    encouragement:'你的温暖和理解，是世界上最稀缺的能量之一。有你在的地方，人们感到不再孤单。💛'
+  },
+  {
+    id:3, emoji:'🏆', name:'开拓者',
+    tagline:'永远冲向下一个目标，活力满格',
+    portrait:'你停不下来——不是因为你不会休息，而是因为每当你完成一个目标，就会看见下一个更有趣的挑战在向你招手。你精力旺盛，敢于竞争，天生有一种带动别人的气场。失败了？对你来说只是"还没赢"，你会站起来再试一次。',
+    strengths:['行动力超强，想到就能做到','不怕失败，越挫越勇','天生的领导气质，能带动身边的人','精力充沛，面对挑战兴奋而不是退缩'],
+    interests:['运动竞技','辩论与演讲','创业模拟与商业','组织活动与领导','策略游戏与竞赛'],
+    careers:['职业运动员 / 教练','创业者 / 企业家','律师 / 检察官','项目经理','政治与公共事务'],
+    activities:['⚽ 系统地练习一项你喜欢的运动','🗣️ 参加学校的辩论赛或演讲活动','📱 模拟开一家小公司，设计产品和策略','🎯 给自己设定一个30天挑战，每天记录进度','🏃 参加一场跑步或其他体育比赛','🎮 玩策略类游戏，练习在压力下做决策'],
+    encouragement:'你身上有一股点火就着的能量，这种劲儿会带你去很远很远的地方。继续冲！🔥'
+  },
+  {
+    id:4, emoji:'📖', name:'沉思者',
+    tagline:'在思考与阅读中，寻找世界的意义',
+    portrait:'你喜欢独处，不是因为你不喜欢人，而是因为你需要安静的时间来思考那些深刻的问题。表面平静的你，内心世界其实极其丰富。你对书、对历史、对哲学有着特别的喜爱，喜欢站在更高的视角看问题，而不是满足于表面的热闹。',
+    strengths:['思考深度非同寻常，能看见别人没想到的角度','专注力惊人，能安静地深入研究一个问题','博学，知识面广，喜欢积累和联系知识','内心坚定，不容易被外界干扰或随波逐流'],
+    interests:['哲学与思维探索','历史与文明研究','文学与诗歌','写作与随笔','冥想与内心探索'],
+    careers:['学者 / 研究员','作家 / 评论家','法官 / 律师','策略顾问','哲学 / 社会学研究'],
+    activities:['📚 列一份想读的书单，挑战每个月读一本','✍️ 写日记或思考笔记，整理自己的想法','♟️ 学习象棋、围棋或国际象棋','🎭 读经典的历史故事或哲学小故事','🗺️ 研究一段历史事件，做成自己的"历史报告"','🌙 找一个安静角落，认真思考一个你着迷的问题'],
+    encouragement:'那些安静思考的时光，不是浪费，而是你在积蓄力量。你的深度，是你最珍贵的财富。🌙'
+  },
+  {
+    id:5, emoji:'🌍', name:'守护者',
+    tagline:'让这个世界变得更好，是你的使命',
+    portrait:'不公平的事情会让你感到愤慨，看到动物受苦或者环境被破坏，你会真的难过。你强烈地感受到：这个世界可以更好，而你能做点什么。你的责任感和使命感让你与众不同——你不只关心自己的生活，还关心更大的图景。',
+    strengths:['责任感和使命感超强，做事有意义感','关注公平与正义，能看到弱势群体的需要','行动力和信念感兼备，不只是说说而已','有全局视野，关心超越自身的事情'],
+    interests:['环保行动与可持续发展','公益项目与慈善','社区服务','动物保护','社会公平与人权'],
+    careers:['环境科学家','公益组织 / NGO工作者','政策制定者','社会企业创始人','国际援助与发展'],
+    activities:['♻️ 在家里做垃圾分类，带动家人一起参与','🌱 种植一盆绿植，为环境贡献一抹绿','📢 了解一个你关心的公益议题，和家人分享','🐾 关注动物保护，了解本地的保护动物','🤲 参与学校或社区的志愿活动','📝 写一封信表达你对某个问题的关心和想法'],
+    encouragement:'世界因为有你这样的人而变得不一样。你的关心，是改变的起点。🌿'
+  },
+  {
+    id:6, emoji:'✋', name:'塑造者',
+    tagline:'用双手，把想象变成真实存在的东西',
+    portrait:'你有一种很特别的能力：脑子里有个想法，你会迫不及待地想用手把它做出来。看着一个东西从零变成实物，那种满足感是任何事情都比不上的。你耐心、细致，能在一个小细节上反复打磨直到满意，这种精神在很多地方都是了不起的才华。',
+    strengths:['动手能力强，能把想法变成实物','极具耐心，愿意在细节上反复打磨','对材料和工具有天然的感觉','做事踏实，脚踏实地地一步步完成目标'],
+    interests:['手工制作与DIY','烹饪与美食','建筑模型与空间设计','园艺与植物栽培','机械拆装与工程'],
+    careers:['建筑师 / 室内设计师','厨师 / 糕点师','工业设计师','外科医生 / 牙医','工匠 / 手艺人'],
+    activities:['🧁 跟着食谱学做一道菜或一款甜点','✂️ 尝试剪纸、折纸或布艺手工','🏗️ 用纸板或乐高搭建你设计的建筑模型','🌿 在家里种一盆植物，亲手照料它','🔧 拆开一个旧玩具，看里面是什么，再重新组装','🎨 做一个马克杯涂鸦或陶土小摆件'],
+    encouragement:'你的双手拥有创造的魔法。每一件亲手做出来的东西，都是独一无二的奇迹。🛠️'
+  },
+  {
+    id:7, emoji:'🎭', name:'点亮者',
+    tagline:'你走到哪里，哪里就充满了光和活力',
+    portrait:'你天生就喜欢站在人群中间——不是为了炫耀，而是因为连接人与人、感染大家的快乐，对你来说是最自然的事情。你在舞台上或者聚会中会发光，一句话、一个表情就能让气氛活跃。你的存在本身，就是一种礼物。',
+    strengths:['表达力强，天生能吸引注意力','情感能量旺盛，感染力十足','人缘好，善于在人群中制造快乐','临场反应快，应变能力强'],
+    interests:['表演与戏剧','主持与公开演讲','舞蹈与肢体艺术','社群组织与活动策划','短视频与新媒体创作'],
+    careers:['演员 / 综艺主持人','舞台/影视导演','营销 / 广告创意','公关 / 品牌传播','教育培训师 / 演说家'],
+    activities:['🎤 参加学校的表演、主持或朗诵比赛','💃 学习一种你喜欢的舞蹈风格','🎬 拍一个搞笑或有创意的短视频','🎙️ 和朋友一起做一个小型"播客"节目','🎪 为家人策划一次小型表演或家庭晚会','📣 尝试公开演讲，哪怕只是在班级里分享一件事'],
+    encouragement:'你的活力和热情是别人模仿不来的礼物。你走到哪里，哪里就亮了。🌟'
+  },
+  {
+    id:8, emoji:'🧭', name:'统筹者',
+    tagline:'把复杂的世界，整理成清晰的路线图',
+    portrait:'乱的东西让你不舒服，复杂的问题让你兴奋——因为你能在里面找到秩序。你喜欢规划、整理、想在前面，把一件事的每一步都想清楚，然后按计划推进，感觉特别踏实。别人觉得头疼的协调工作，在你手里会变得井井有条。',
+    strengths:['全局思维强，能看到事情的整体架构','规划能力出色，善于分解复杂目标','执行力强，能把计划落实到每一个细节','善于协调不同的人，让合作顺畅进行'],
+    interests:['策划活动与项目管理','下棋与策略游戏','经营模拟游戏','整理归纳与系统设计','数据与流程分析'],
+    careers:['商业管理 / CEO','咨询顾问','金融分析师 / 投资','城市规划师','产品经理 / 运营总监'],
+    activities:['📋 规划一次家庭出游——行程、预算、注意事项全想好','♟️ 学习下棋，练习在棋局中提前布局','📊 给自己的学习做一个"进度追踪"表格','🎮 玩模拟经营类游戏，比如模拟城市或经营餐厅','🗂️ 整理书桌或房间，设计一个让自己满意的收纳系统','📝 帮班级策划一次活动，从准备到执行全程负责'],
+    encouragement:'你有一种把混乱变成秩序的天赋。这个世界需要更多像你这样能"理清楚一切"的人。🗺️'
+  }
+];
+
+// secondary blend snippets per type id
+const SEC_BLENDS = [
+  '你同时也有一些织梦者的艺术气质——喜欢用美和故事来感受世界，让你的生活充满色彩。',
+  '你同时也有一些解码者的探索精神——对事物背后的原理充满好奇，喜欢追问"为什么"。',
+  '你同时也有一些共鸣者的温柔——在意他人的感受，善于建立真诚而深入的连接。',
+  '你同时也有一些开拓者的行动力——敢于挑战、不轻易认输，遇到困难也能勇往直前。',
+  '你同时也有一些沉思者的深度——喜欢思考更大的问题，不满足于表面的答案。',
+  '你同时也有一些守护者的责任感——关心比自己更大的事情，希望让世界变得更好。',
+  '你同时也有一些塑造者的踏实劲儿——愿意用双手把想法一步步变成真实的作品。',
+  '你同时也有一些点亮者的活力——在人群中自然散发出让人愉快的感染力。',
+  '你同时也有一些统筹者的全局视野——善于规划和整理，让事情有条不紊地推进。'
+];
+
+const QUESTIONS = [
+  // ── Module 1: 日常生活切片 (6题) ──
+  {
+    module:'☀️ 模块一：日常生活切片', type:'single',
+    text:'周末有一整天自由时间，你最想做什么？',
+    opts:[
+      {t:'🎨 画画、写故事或者做手账',s:{0:3}},
+      {t:'🔬 做一个小实验，研究一个感兴趣的问题',s:{1:3}},
+      {t:'🤝 约上好朋友，好好聊天或者一起玩',s:{2:3}},
+      {t:'🏆 打一场球赛，或者挑战自己喜欢的运动',s:{3:3}},
+      {t:'📖 一个人安静地看书或者思考问题',s:{4:3}},
+      {t:'🌍 为社区做一件有意义的事情',s:{5:3}},
+      {t:'✋ 做手工、烹饪或者DIY',s:{6:3}},
+      {t:'🎭 排练节目，或者组织一个有趣的活动',s:{7:3}},
+      {t:'🧭 规划一个完美的行程或者整理房间',s:{8:3}}
+    ]
+  },
+  {
+    module:'☀️ 模块一：日常生活切片', type:'single',
+    text:'在学校里，哪种课外活动最让你期待？',
+    opts:[
+      {t:'🎨 艺术课、音乐课或者书法班',s:{0:3}},
+      {t:'🔬 科学兴趣小组或数学竞赛',s:{1:3}},
+      {t:'🤝 学校志愿服务或者照顾动植物',s:{2:3}},
+      {t:'🏆 运动队或体育竞技活动',s:{3:3}},
+      {t:'📖 读书社或写作社',s:{4:3}},
+      {t:'🌍 环保行动或公益项目',s:{5:3}},
+      {t:'✋ 手工社、烹饪班或者DIY工坊',s:{6:3}},
+      {t:'🎭 话剧团、舞蹈队或者主持活动',s:{7:3}},
+      {t:'🧭 组织班级活动或者策划比赛',s:{8:3}}
+    ]
+  },
+  {
+    module:'☀️ 模块一：日常生活切片', type:'single',
+    text:'在学校里，哪一刻会让你感到最快乐或者最满足？',
+    opts:[
+      {t:'🎨 在美术课上创作出让自己满意的作品',s:{0:3}},
+      {t:'🔬 在科学课上发现了一个规律或解开了谜题',s:{1:3}},
+      {t:'🤝 帮助一个同学解决了烦恼',s:{2:3}},
+      {t:'🏆 在比赛或挑战中赢得胜利',s:{3:3}},
+      {t:'📖 在图书馆安静地看完一本好书',s:{4:3}},
+      {t:'🌍 参与了一次班级公益或环保活动',s:{5:3}},
+      {t:'✋ 亲手完成了一件精心制作的作品',s:{6:3}},
+      {t:'🎭 在台上表演或发言，感受大家的目光',s:{7:3}},
+      {t:'🧭 组织小组合理分工，大家顺利完成了任务',s:{8:3}}
+    ]
+  },
+  {
+    module:'☀️ 模块一：日常生活切片', type:'single',
+    text:'如果有一笔压岁钱，你会优先怎么花？',
+    opts:[
+      {t:'🎨 买画材、摄影器材或者学音乐',s:{0:2}},
+      {t:'🔬 买科学套件、编程课或者科普书',s:{1:2}},
+      {t:'🤝 给好友买礼物或者请大家吃东西',s:{2:2}},
+      {t:'🏆 报运动课或者买运动装备',s:{3:2}},
+      {t:'📖 买书，慢慢读，慢慢想',s:{4:2}},
+      {t:'🌍 捐给公益机构或者买环保产品',s:{5:2}},
+      {t:'✋ 买手工材料或者食材，自己做东西',s:{6:2}},
+      {t:'🎭 买演出票或者追一个喜欢的偶像',s:{7:2}},
+      {t:'🧭 存起来，以后再规划怎么用',s:{8:2}}
+    ]
+  },
+  {
+    module:'☀️ 模块一：日常生活切片', type:'single',
+    text:'放学之后，你最常做的第一件事是什么？',
+    opts:[
+      {t:'🎨 开始画画、写故事或者记手账',s:{0:2}},
+      {t:'🔬 研究今天课上出现的某个有趣问题',s:{1:2}},
+      {t:'🤝 给好友发消息，聊聊今天发生的事',s:{2:2}},
+      {t:'🏆 换上运动服，出去活动或者练习技能',s:{3:2}},
+      {t:'📖 找个安静的地方，看书或者发呆想事情',s:{4:2}},
+      {t:'🌍 关注公益动态，或者做一件有意义的小事',s:{5:2}},
+      {t:'✋ 动手做个小东西，或者去厨房捣鼓',s:{6:2}},
+      {t:'🎭 刷有趣的视频，或者联系朋友约出去',s:{7:2}},
+      {t:'🧭 整理今天的任务清单，规划明天',s:{8:2}}
+    ]
+  },
+  {
+    module:'☀️ 模块一：日常生活切片', type:'single',
+    text:'班级需要有人主动承担一个任务，你最愿意揽下哪个？',
+    opts:[
+      {t:'🎨 设计班级文化墙或节日海报',s:{0:3}},
+      {t:'🔬 研究比赛规则或分析活动数据',s:{1:3}},
+      {t:'🤝 照顾落队同学，确保没有人掉队',s:{2:3}},
+      {t:'🏆 担任队长，负责带领大家推进目标',s:{3:3}},
+      {t:'📖 撰写班级故事或记录历史',s:{4:3}},
+      {t:'🌍 组织班级环保行动或公益项目',s:{5:3}},
+      {t:'✋ 布置活动场地，亲手制作道具',s:{6:3}},
+      {t:'🎭 担任主持人，活跃现场气氛',s:{7:3}},
+      {t:'🧭 制定活动计划和分工时间表',s:{8:3}}
+    ]
+  },
+
+  // ── Module 2: 感官与天赋倾向 (6题) ──
+  {
+    module:'✨ 模块二：感官与天赋倾向', type:'single',
+    text:'你们班去博物馆春游，你最期待参观哪个展区？',
+    opts:[
+      {t:'🎨 艺术与设计展——美丽的画作和创意作品',s:{0:3}},
+      {t:'🔬 科技与自然展——神奇的科学实验和自然奇迹',s:{1:3}},
+      {t:'🤝 人文展——展现普通人的生活与情感故事',s:{2:2,4:1}},
+      {t:'🏆 极限运动体验展——挑战各种体能极限',s:{3:3}},
+      {t:'📖 历史文明展——古代文物和文明演变',s:{4:3}},
+      {t:'🌍 社会公益展——了解环境和公平议题',s:{5:3}},
+      {t:'✋ 动手互动体验展——自己做实验和模型',s:{6:3}},
+      {t:'🎭 表演艺术展——舞台历史和经典演出',s:{7:3}},
+      {t:'🧭 城市规划展——了解城市是怎么被设计出来的',s:{8:3}}
+    ]
+  },
+  {
+    module:'✨ 模块二：感官与天赋倾向', type:'single',
+    text:'当你学会一首新歌，你会最先注意到什么？',
+    opts:[
+      {t:'🎵 旋律和节奏是否好听，让人想跟着律动',s:{0:3}},
+      {t:'📖 歌词的意思和背后的故事',s:{4:2,2:1}},
+      {t:'🔬 编曲用了哪些乐器，各种声音怎么配合的',s:{1:3}},
+      {t:'🎭 这首歌适不适合在舞台上表演',s:{7:3}},
+      {t:'🤝 可以教给朋友，一起合唱',s:{2:2}},
+      {t:'🏆 这首歌的节奏配不配得上跑步或运动',s:{3:2}},
+      {t:'✋ 想不想用某种乐器把它弹出来',s:{6:2}},
+      {t:'🌍 这首歌的主题是否在关注某件重要的事',s:{5:2}},
+      {t:'🧭 这首歌的结构，哪段是高潮，哪段是铺垫',s:{8:2}}
+    ]
+  },
+  {
+    module:'✨ 模块二：感官与天赋倾向', type:'single',
+    text:'如果你拥有一种超能力，你最想要哪种？',
+    opts:[
+      {t:'💭 读懂任何人的心——瞬间理解所有人的感受',s:{2:3}},
+      {t:'🧠 瞬间学会任何技能——什么都能立刻掌握',s:{1:3}},
+      {t:'🎭 天生的魅力——让所有人都被你感染和喜欢',s:{7:3}},
+      {t:'✋ 能创造任何物品——想到什么就能变出什么',s:{6:3}},
+      {t:'🧭 预见未来——提前规划出最完美的方案',s:{8:3}},
+      {t:'🌍 改变不公平——让世界变得更美好',s:{5:3}},
+      {t:'🏆 无限体力——任何运动和挑战都能应对',s:{3:3}},
+      {t:'🎨 打动人心的艺术——用美让所有人感动',s:{0:3}},
+      {t:'📖 过目不忘——读过的所有东西都能记住和理解',s:{4:3}}
+    ]
+  },
+  {
+    module:'✨ 模块二：感官与天赋倾向', type:'single',
+    text:'你在看一部电影，哪个部分最容易打动你？',
+    opts:[
+      {t:'🎨 美丽的画面、配色和摄影风格',s:{0:2}},
+      {t:'🔬 精妙的情节设计和逻辑推理',s:{1:2}},
+      {t:'🤝 人物之间的情感和关系变化',s:{2:2}},
+      {t:'🏆 主角克服困难、热血爆发的瞬间',s:{3:2}},
+      {t:'📖 深刻的主题和耐人寻味的结尾',s:{4:2}},
+      {t:'🌍 关于环境、社会或正义的议题',s:{5:2}},
+      {t:'✋ 精心制作的特效、道具和场景',s:{6:2}},
+      {t:'🎭 演员精彩的表演和让人印象深刻的台词',s:{7:2}},
+      {t:'🧭 故事结构和节奏的整体把控',s:{8:2}}
+    ]
+  },
+  {
+    module:'✨ 模块二：感官与天赋倾向', type:'single',
+    text:'朋友给你展示她亲手做的手工作品，你的第一反应是什么？',
+    opts:[
+      {t:'🎨 被它的美感打动，立刻想学或自己做一个',s:{0:2}},
+      {t:'🔬 好奇它是怎么做的，马上问制作原理',s:{1:2}},
+      {t:'🤝 感受到她分享时的开心，发自内心地夸她',s:{2:2}},
+      {t:'🏆 想挑战一下，看自己能不能做得更厉害',s:{3:2}},
+      {t:'📖 仔细欣赏细节，思考作品背后想表达什么',s:{4:2}},
+      {t:'🌍 想到这个技能可不可以用来帮助别人或做公益',s:{5:2}},
+      {t:'✋ 立刻手痒，想自己也动手试试看',s:{6:2}},
+      {t:'🎭 想把它拍下来，发给更多朋友看',s:{7:2}},
+      {t:'🧭 思考哪些地方还可以优化得更好',s:{8:2}}
+    ]
+  },
+  {
+    module:'✨ 模块二：感官与天赋倾向', type:'single',
+    text:'如果用一种"天气"来描述你平时的状态，你最像哪种？',
+    opts:[
+      {t:'🌅 晨光——柔和、有美感、充满感受力',s:{0:2}},
+      {t:'⚡ 雷阵雨——专注起来能量巨大，雷厉风行',s:{1:2}},
+      {t:'🌸 春风——温柔舒适，让人心安',s:{2:2}},
+      {t:'☀️ 烈日——热情，充满活力，让人精神一振',s:{3:2}},
+      {t:'🌙 月夜——安静、深邃，有很多在想的事',s:{4:2}},
+      {t:'🌈 雨后彩虹——经历过再出发，给人希望',s:{5:2}},
+      {t:'🌤️ 云间阳光——踏实有温度，稳稳地照着',s:{6:2}},
+      {t:'🎆 烟花——耀眼，把快乐带给所有人',s:{7:2}},
+      {t:'🧭 清风——清晰、有方向，把杂乱都吹散',s:{8:2}}
+    ]
+  },
+
+  // ── Module 3: 假设与幻想 (5题) ──
+  {
+    module:'🌈 模块三：假设与幻想', type:'multi', maxSelect:3,
+    text:'如果可以打造你的梦想房间，你会选哪些元素？',
+    hint:'最多选3个',
+    opts:[
+      {t:'🎨 大大的画架、调色板和满满的创作空间',s:{0:2}},
+      {t:'🔬 各种实验设备、显微镜和科学书籍',s:{1:2}},
+      {t:'🤝 超级舒适的沙发区，专门用来招待朋友',s:{2:2}},
+      {t:'🏆 运动器材和各种挑战小项目',s:{3:2}},
+      {t:'📖 满墙的书架和安静温暖的阅读角落',s:{4:2}},
+      {t:'🌍 绿植、小动物角落和大自然的感觉',s:{5:2}},
+      {t:'✋ 各种工具和材料，可以动手做任何东西',s:{6:2}},
+      {t:'🎭 小舞台和表演区，还有照明设备',s:{7:2}},
+      {t:'🧭 白板和规划墙，可以画计划和灵感',s:{8:2}}
+    ]
+  },
+  {
+    module:'🌈 模块三：假设与幻想', type:'single',
+    text:'想象你长大后的工作，哪个描述最让你心动？',
+    opts:[
+      {t:'🎨 每天都能用创意表达自己的想法和感受',s:{0:3}},
+      {t:'🔬 挑战没有人解决过的难题，探索未知领域',s:{1:3}},
+      {t:'🤝 帮助别人改变生活，让他们变得更快乐',s:{2:3}},
+      {t:'🏆 带领团队一起创造别人认为不可能的东西',s:{3:3}},
+      {t:'📖 深入研究一个领域，成为真正的专家',s:{4:3}},
+      {t:'🌍 让世界变得更公平、更美好、更环保',s:{5:3}},
+      {t:'✋ 用双手创造出独一无二的东西，从无到有',s:{6:3}},
+      {t:'🎭 站在舞台上，用表演和语言感染所有人',s:{7:3}},
+      {t:'🧭 把复杂的事情理清楚，让所有人按最好的方式合作',s:{8:3}}
+    ]
+  },
+  {
+    module:'🌈 模块三：假设与幻想', type:'multi', maxSelect:2,
+    text:'如果可以穿越时间，你最想做哪两件事？',
+    hint:'选2个',
+    opts:[
+      {t:'🎨 去未来看那个时代最美的艺术和设计',s:{0:2}},
+      {t:'🔬 穿越到过去，亲眼见证伟大科学发现的瞬间',s:{1:2}},
+      {t:'🤝 和不同时代的普通人交朋友，了解他们的生活',s:{2:2}},
+      {t:'🏆 参与历史上最精彩的冒险或战役',s:{3:2}},
+      {t:'📖 研究历史上的文明，弄清楚人类是怎么演变的',s:{4:2}},
+      {t:'🌍 看看环境还没被破坏前的世界有多美',s:{5:2}},
+      {t:'✋ 向古代最厉害的工匠学习失传的手艺',s:{6:2}},
+      {t:'🎭 在不同时代的舞台上表演，感受不同的观众',s:{7:2}},
+      {t:'🧭 观察人类社会如何一点点发展成今天这样',s:{8:2}}
+    ]
+  },
+  {
+    module:'🌈 模块三：假设与幻想', type:'single',
+    text:'如果你是一所学校的校长，你会最先做什么改变？',
+    opts:[
+      {t:'🎨 把校园改造得充满美感，每个角落都有艺术',s:{0:2}},
+      {t:'🔬 增加科学实验课和自主探究项目',s:{1:2}},
+      {t:'🤝 建立同学互助制度，让没有朋友的人不再孤单',s:{2:2}},
+      {t:'🏆 增加更多体育和竞技机会',s:{3:2}},
+      {t:'📖 充实图书馆，给大家更多读书思考的时间',s:{4:2}},
+      {t:'🌍 推进校园环保，开展真实的公益项目',s:{5:2}},
+      {t:'✋ 建立手工坊，让大家都能学到动手创造的技能',s:{6:2}},
+      {t:'🎭 举办更多才艺展示、演出和演讲活动',s:{7:2}},
+      {t:'🧭 制定更合理高效的课程表和活动规划',s:{8:2}}
+    ]
+  },
+  {
+    module:'🌈 模块三：假设与幻想', type:'single',
+    text:'如果你能拥有一家属于自己的小店，你会开什么？',
+    opts:[
+      {t:'🎨 艺术工作室——提供创作空间和艺术材料',s:{0:3}},
+      {t:'🔬 科学体验馆——让大家来做实验和探索',s:{1:3}},
+      {t:'🤝 心灵书咖——安静聊天，互相倾诉',s:{2:3}},
+      {t:'🏆 运动挑战馆——各种体能挑战和竞技体验',s:{3:3}},
+      {t:'📖 独立书店——精心选书，给人一个思考的空间',s:{4:3}},
+      {t:'🌍 公益集市——售卖环保产品，收益捐给公益',s:{5:3}},
+      {t:'✋ 手工坊——教大家做各种手工和美食',s:{6:3}},
+      {t:'🎭 小剧场——举办演出、脱口秀和才艺表演',s:{7:3}},
+      {t:'🧭 密室逃脱——设计精妙的谜题和策略挑战',s:{8:3}}
+    ]
+  },
+
+  // ── Module 4: 价值观与成就感 (6题) ──
+  {
+    module:'🏅 模块四：价值观与成就感', type:'single',
+    text:'做完哪件事会让你感到特别骄傲和满足？',
+    opts:[
+      {t:'🎨 完成了一幅画或一个故事，让别人赞叹不已',s:{0:3}},
+      {t:'🔬 终于想通了一个困扰你很久的问题',s:{1:3}},
+      {t:'🤝 帮助了一个需要帮助的人，看到他们的笑容',s:{2:3}},
+      {t:'🏆 在比赛或挑战中超越了自己的记录',s:{3:3}},
+      {t:'📖 读完了一本很深刻的书，感觉自己又成长了',s:{4:3}},
+      {t:'🌍 为环境或者社会做了一件切实有意义的事',s:{5:3}},
+      {t:'✋ 亲手做出了一件精美的作品，从零到一',s:{6:3}},
+      {t:'🎭 表演结束后听到热烈的掌声和欢呼',s:{7:3}},
+      {t:'🧭 完美地执行了一个复杂计划，一切按预期发生',s:{8:3}}
+    ]
+  },
+  {
+    module:'🏅 模块四：价值观与成就感', type:'single',
+    text:'和好朋友发生了小矛盾，你最先会怎么做？',
+    opts:[
+      {t:'🎨 用一幅画或者一首诗来表达自己的心情',s:{0:3}},
+      {t:'🔬 冷静地分析矛盾是怎么发生的，想出解决办法',s:{1:2,8:1}},
+      {t:'🤝 主动去找对方，问问她的感受，认真倾听',s:{2:3}},
+      {t:'🏆 直接说清楚自己的想法，快速提出解决方案',s:{3:3}},
+      {t:'📖 先一个人待一会儿，把事情想清楚再说',s:{4:3}},
+      {t:'🌍 想想怎么做对双方都公平，找到一个平衡点',s:{5:2,8:1}},
+      {t:'✋ 做一件实际的事情来道歉，比如做一个小礼物',s:{6:3}},
+      {t:'🎭 想办法活跃气氛，让大家笑起来，化解尴尬',s:{7:3}}
+    ]
+  },
+  {
+    module:'🏅 模块四：价值观与成就感', type:'single',
+    text:'什么样的夸奖会让你感觉最开心？',
+    opts:[
+      {t:'🎨 "你的作品真的很有感染力，让我感动了！"',s:{0:3}},
+      {t:'🔬 "你太聪明了，什么难题都能解开！"',s:{1:3}},
+      {t:'🤝 "有你在身边，我感觉很温暖很安心。"',s:{2:3}},
+      {t:'🏆 "你真的很厉害，什么挑战都难不倒你！"',s:{3:3}},
+      {t:'📖 "你思考问题的方式很有深度，说出了别人说不出的。"',s:{4:3}},
+      {t:'🌍 "你做的事情真的在让世界变得更好！"',s:{5:3}},
+      {t:'✋ "你做的东西太精致了，每个细节都那么用心！"',s:{6:3}},
+      {t:'🎭 "每次你出现，整个场子都活了！"',s:{7:3}},
+      {t:'🧭 "你把这件事安排得太完美了，一点都没出差错！"',s:{8:3}}
+    ]
+  },
+  {
+    module:'🏅 模块四：价值观与成就感', type:'single',
+    text:'小组要做一个展示项目，你最想承担什么角色？',
+    opts:[
+      {t:'🎨 负责整体概念和视觉呈现，让作品好看有风格',s:{0:3}},
+      {t:'🔬 负责研究数据和核实信息，保证内容准确',s:{1:3}},
+      {t:'🤝 照顾每个人的状态，让合作顺畅愉快',s:{2:3}},
+      {t:'🏆 担任队长，带领大家朝目标推进',s:{3:3}},
+      {t:'📖 负责深度研究，撰写有深度的报告内容',s:{4:3}},
+      {t:'🌍 确保项目立意有意义，能触动评审和观众',s:{5:3}},
+      {t:'✋ 负责制作实物道具和展示模型',s:{6:3}},
+      {t:'🎭 担任汇报人，在大家面前展示项目',s:{7:3}},
+      {t:'🧭 制定时间表和分工，确保所有人各司其职',s:{8:3}}
+    ]
+  },
+  {
+    module:'🏅 模块四：价值观与成就感', type:'single',
+    text:'做一件事的时候，什么原因最让你觉得"这件事值得做"？',
+    opts:[
+      {t:'🎨 能让我表达自己，留下属于我的痕迹',s:{0:2}},
+      {t:'🔬 能让我学到新知识，弄清楚一些真相',s:{1:2}},
+      {t:'🤝 对我在乎的人有帮助',s:{2:2}},
+      {t:'🏆 有挑战性，能让我突破自己',s:{3:2}},
+      {t:'📖 值得被深入思考，能让人有所感悟',s:{4:2}},
+      {t:'🌍 对社会或环境有好处',s:{5:2}},
+      {t:'✋ 能亲手创造出真实的东西',s:{6:2}},
+      {t:'🎭 能让很多人看见我，感受到我',s:{7:2}},
+      {t:'🧭 有清晰的目标和可实现的路径',s:{8:2}}
+    ]
+  },
+  {
+    module:'🏅 模块四：价值观与成就感', type:'single',
+    text:'当你做了一件让自己很满意的事，你最想做什么？',
+    opts:[
+      {t:'🎨 把这份感受记录下来，写成文字或画出来',s:{0:2}},
+      {t:'🔬 分析这次为什么成功，下次怎么做得更好',s:{1:2}},
+      {t:'🤝 和最好的朋友分享，感受她的开心',s:{2:2}},
+      {t:'🏆 立刻开始准备挑战下一个更难的目标',s:{3:2}},
+      {t:'📖 安静地回味这份成就感，思考它的意义',s:{4:2}},
+      {t:'🌍 想想这件事能不能帮助到更多人',s:{5:2}},
+      {t:'✋ 把作品摆出来欣赏，或者继续完善它',s:{6:2}},
+      {t:'🎭 迫不及待地告诉所有人，展示给大家看',s:{7:2}},
+      {t:'🧭 复盘整个过程，记录下成功的方法',s:{8:2}}
+    ]
+  },
+
+  // ── Module 5: 人与世界的关系 (5题) ──
+  {
+    module:'🌏 模块五：人与世界的关系', type:'single',
+    text:'明天是自由的周末，你更想怎么度过？',
+    opts:[
+      {t:'🎨 一个人安静地做自己喜欢的创作或者想象',s:{0:2,4:1}},
+      {t:'🤝 和一两个最好的朋友深入聊天，聊聊最近的心事',s:{2:3}},
+      {t:'🎭 和一大群朋友出去玩，越热闹越好',s:{7:2,3:1}},
+      {t:'🌍 参与一个有意义的集体活动，做些有价值的事',s:{5:3}},
+      {t:'🔬 一个人窝在家里，研究某个让你着迷的问题',s:{1:3}}
+    ]
+  },
+  {
+    module:'🌏 模块五：人与世界的关系', type:'single',
+    text:'路上看到一只受伤的小动物，你的第一反应是什么？',
+    opts:[
+      {t:'🤝 心里一紧，立刻想着怎么帮它，帮不了会很难受',s:{2:2,5:1}},
+      {t:'🔬 好奇地观察它，想弄清楚它是什么动物、受了什么伤',s:{1:3}},
+      {t:'🎨 被它打动，想把这一刻记录或者画下来',s:{0:3}},
+      {t:'🏆 立刻叫上周围的人一起来想办法救它',s:{3:2,7:1}},
+      {t:'🧭 冷静地查找资料或者联系专业机构来帮助它',s:{8:3}}
+    ]
+  },
+  {
+    module:'🌏 模块五：人与世界的关系', type:'single',
+    text:'哪种问题最让你好奇、想要深入探索？',
+    opts:[
+      {t:'🔭 宇宙有多大？时间究竟是什么？',s:{1:2,4:1}},
+      {t:'💭 人为什么会有这么多种情绪？别人心里在想什么？',s:{2:3}},
+      {t:'🗺️ 世界上哪里最美丽、最神奇？',s:{0:2,5:1}},
+      {t:'✊ 怎样才能让世界变得更公平、更美好？',s:{5:2,3:1}},
+      {t:'🔧 怎样才能把一件事做到极致完美？',s:{6:2,8:1}},
+      {t:'🚀 未来的科技会发展到什么样子？',s:{1:3}}
+    ]
+  },
+  {
+    module:'🌏 模块五：人与世界的关系', type:'single',
+    text:'和一群人在一起时，你通常扮演什么角色？',
+    opts:[
+      {t:'🎭 活跃气氛、让所有人笑起来的那个',s:{7:3}},
+      {t:'🤝 默默照顾每个人感受的那个',s:{2:3}},
+      {t:'🏆 提出新玩法、带着大家一起行动的那个',s:{3:3}},
+      {t:'📖 安静在一旁，偶尔说出让大家眼前一亮的话的那个',s:{4:3}},
+      {t:'🧭 负责把活动安排得井井有条的那个',s:{8:3}}
+    ]
+  },
+  {
+    module:'🌏 模块五：人与世界的关系', type:'single',
+    text:'如果可以选择一种生活方式，你最心动的是哪种？',
+    opts:[
+      {t:'🎨 有一间安静的工作室，每天自由创作',s:{0:2}},
+      {t:'🔬 有一个实验室或资料库，深入研究想探索的问题',s:{1:2}},
+      {t:'🤝 到处旅行，认识来自不同地方的人',s:{2:2}},
+      {t:'🏆 不断接受新挑战和新项目，永不停歇',s:{3:2}},
+      {t:'📖 在书房或大自然里，过简单而有深度的生活',s:{4:2}},
+      {t:'🌍 生活在一个充满生机的社区，一起让它变得更好',s:{5:2}},
+      {t:'✋ 在工坊或厨房里，每天做出新的东西',s:{6:2}},
+      {t:'🎭 站在舞台或镜头前，持续表达和创造',s:{7:2}},
+      {t:'🧭 管理一个团队，把大项目从无到有地做成',s:{8:2}}
+    ]
+  }
+];
+
+// ─── COMBINATION TEXTS (72 pairs) ───────────────────────────────────────────
+const COMBOS = {
+  '0-1':'你是艺术与科学的完美交汇——用感受力捕捉世界的美，又用逻辑思维探究美背后的原理。你的作品不只让人感动，还让人思考。',
+  '0-2':'你是最懂人心的创作者。你用艺术表达情感，用故事连接每一个人的心——别人在你的作品里，能看见自己。',
+  '0-3':'你像一颗冲向舞台的流星——充满创造力，又永不停止突破。你不只是在创作，你是在用艺术征服世界。',
+  '0-4':'你是内敛而深刻的艺术家。安静的外表下是汹涌的内心宇宙，你的作品需要细细品读，才能感受到那份深邃的美。',
+  '0-5':'你相信美可以改变世界。你用艺术和故事唤醒人们对美好事物的珍惜，让每一件作品都成为守护的力量。',
+  '0-6':'你不只停留在想象里，你更要把它做出来。从草稿到成品，你的创作过程本身就是一种享受。',
+  '0-7':'你是天生的艺术表演者。你不只创作，还会展示——你的作品在你手中，就有了生命和光彩。',
+  '0-8':'你有系统地追梦。你把每一个创意都仔细规划，让灵感不只是灵感，而是一件件真正完成的作品。',
+  '1-0':'你是少见的科学艺术家——用逻辑探索世界，用美感表达发现。你能把最枯燥的知识，变成最打动人的故事。',
+  '1-2':'你用科学理解人心。你知道情绪有逻辑，关系有规律，是懂得温情又善于分析的探索者。',
+  '1-3':'你用知识武装自己，以实力征服挑战。无论什么难题，在你眼里都是等待被解开的谜题，然后——直接冲破它。',
+  '1-4':'你是最深入的思考者。你不满足于表面的答案，在知识的深海里越潜越深，也越来越自由。',
+  '1-5':'你用科学守护世界。你相信数据比情绪更有说服力，用研究和事实为你在乎的事情发声。',
+  '1-6':'你是理论与实践并重的人。弄清楚原理之后，你就要动手验证——这才是属于你的完整探索。',
+  '1-7':'你能把最复杂的知识讲得生动有趣。你天生的表达力加上扎实的知识，让你成为最好的科学传播者。',
+  '1-8':'你既能深挖细节，又能统观全局。面对复杂问题，你能同时看见森林和树木，是最完整的问题解决者。',
+  '2-0':'你用艺术表达情感，是最懂人心的创作者。你的每件作品里，都藏着一份对世界温柔的理解。',
+  '2-1':'你用科学理解情感，是懂得分析的情感专家。你知道共情不是随机的，它有规律——你擅长找到它。',
+  '2-3':'你以温暖带领他人，是让人心甘情愿跟随的领导者。你的力量不来自命令，而来自让人感到被理解和支持。',
+  '2-4':'你深刻而温柔，能看透人心，又愿意温柔相待。在你身边，人们感到被真正理解——那是最珍贵的礼物。',
+  '2-5':'你用爱守护每一个脆弱的生命。无论是人、动物还是地球，你都用同样深沉的温柔去关怀。',
+  '2-6':'你用心制作，让每件作品都承载对他人的关怀。你做出来的东西，别人能感受到其中的温度。',
+  '2-7':'你用温暖的能量感染他人，是让人感到被爱和接纳的存在。在你的氛围里，没有人会感到孤单。',
+  '2-8':'你能组织资源去帮助更多的人。你的温暖不只是感受，更是行动——你把关心变成了切实的支持。',
+  '3-0':'你用创意开拓边界，让每次突破都充满美感。你不只是要赢，你还要赢得漂亮、赢得有风格。',
+  '3-1':'你以知识武装行动，用科学方式挑战极限。你的冲劲加上理性，让你成为最难被打败的对手。',
+  '3-2':'你强悍却不失温柔，是让人信服又感到温暖的领导者。你能带大家冲向目标，也能在有人落队时转身等待。',
+  '3-4':'你行动前深思熟虑，是最有战略眼光的冲锋者。你的勇敢不是冲动，是深思之后的坚定出发。',
+  '3-5':'你为了守护而冲锋。你的每一次挑战背后，都有一个更大的使命在支撑着你。',
+  '3-6':'你不只说，不只想，更要亲手把目标变成现实。你的行动力加上动手能力，让你的成就看得见、摸得着。',
+  '3-7':'你在人群中发光，带动所有人一起冲向目标。你的领导力和感染力相互叠加，让你成为自然而然的中心。',
+  '3-8':'你既敢冲又会算。你有目标、有计划、有行动力，是最难被打败的战略型领导者。',
+  '4-0':'你在内心世界里创造美，用文字和艺术留下深刻的痕迹。你的思考太丰富，终于在创作中找到了出口。',
+  '4-1':'你思考加探索，是最接近智慧本质的求知者。你不只追问"是什么"，更追问"为什么"和"然后呢"。',
+  '4-2':'你深邃而温柔，能看透人心又愿意温柔相待。你的理解力让你在人群中成为那个最让人信任的人。',
+  '4-3':'你内有乾坤，外有锋芒——想清楚了，就全力出击。你的行动不是冲动，是积蓄已久的力量。',
+  '4-5':'你对世界有深刻的忧虑，也有温柔的行动。你在思考中看见了问题，又在行动中成为解答的一部分。',
+  '4-6':'你把思考变成作品，用双手实践内心的哲学。你的作品不只是好看的，更是有意义的。',
+  '4-7':'你是有深度的表达者，把复杂的想法变成大家都能感受的语言。你是那种能说出别人心里说不出的话的人。',
+  '4-8':'你思考与规划并重，是最有远见的计划者。你能看见别人看不见的未来，然后一步一步地走过去。',
+  '5-0':'你用艺术唤醒世界的良知，让美成为改变的力量。你相信一幅画、一首歌，也可以改变一个人的心。',
+  '5-1':'你用科学守护地球，让数据说话、为未来而战。你不靠情绪，靠事实——这是你最强大的武器。',
+  '5-2':'你用爱感化世界，是最温柔有力的守护者。你的力量不在于声音的大小，而在于心意的深度。',
+  '5-3':'你有使命，也有行动，是改变世界的先锋战士。你守护的事情，你愿意为它付出真实的代价。',
+  '5-4':'你对世界的不公深思熟虑，用智慧寻找解决之道。你是那种把问题想清楚再出发的行动者。',
+  '5-6':'你用双手改变世界，把理想变成真实存在的东西。你不等别人来解决——你自己动手。',
+  '5-7':'你用感染力传播善意，让更多人加入守护的队伍。你相信影响力是最有力的工具之一。',
+  '5-8':'你有使命，也有策略，是最有组织力的社会变革者。你不只有热情，你还有让热情持续燃烧的方法。',
+  '6-0':'你手中有技艺，心中有美感，创作出令人惊叹的作品。你的东西不只功能完善，还让人感到赏心悦目。',
+  '6-1':'你用科学的思维指导双手，打造出精密而完美的作品。你的每一步都有依据，每一个细节都经过思考。',
+  '6-2':'你的每件作品都充满温度，用手艺传递对他人的关怀。你做东西不只为了好看，更为了让人感到被在意。',
+  '6-3':'你动手能力强且充满冲劲，从不满足于已有的成就。做完了还要做得更好——你永远在突破上一个自己。',
+  '6-4':'你在沉静中打磨，把对世界的思考凝固在作品里。你的作品值得细看，因为里面藏着很多你没有说出口的话。',
+  '6-5':'你用双手守护美好，让每件作品都有意义和温度。你相信好的东西值得被认真制作。',
+  '6-7':'你既能做出来，又能展示出去，是最有魅力的创作者。你的作品在你手里，就有了生命和故事。',
+  '6-8':'你有计划、有执行，把每个项目做到精益求精。你不只是一个好的手艺人，还是一个好的项目管理者。',
+  '7-0':'你用美感包裹光芒，是最有艺术气质的表演者。你的表演不只是技巧，更是一种对美的极致追求。',
+  '7-1':'你能把最难懂的知识变成最有趣的表达，是天生的科学传播者。你让学习这件事变得令人期待。',
+  '7-2':'你的感染力加上共情力，在台上台下都能深深打动他人。你在舞台上发光，在私下里温暖。',
+  '7-3':'你用热情领导，感染所有人一起冲向更大的舞台。你不只一个人冲，你让所有人都想跟着你冲。',
+  '7-4':'你台上光芒四射，台下深思熟虑。你是最有深度的表达者——你说的每句话，都是想清楚之后才说的。',
+  '7-5':'你用影响力传播善意，让更多人关注重要的事情。你相信一个人发光，可以照亮更大的地方。',
+  '7-6':'你自己创作，自己表演，是最完整的艺术创作者。你的作品和你的表演相互成就，缺一不可。',
+  '7-8':'你既能登台发光，又能幕后操盘，是全能的活动组织者。台前台后你都游刃有余。',
+  '8-0':'你在有序的结构中为梦想留下空间，是有艺术感的计划者。你的计划表里，永远有一栏叫做"美和创意"。',
+  '8-1':'你既能宏观规划又能微观分析，是最强大的问题解决者。无论问题有多复杂，你都能找到最优解。',
+  '8-2':'你既有全局视野又有人文温度，是让所有人都愿意配合的协调者。你懂得把事情做好，更懂得照顾每个人的感受。',
+  '8-3':'你有计划，有冲劲，是最难被打败的战略型领导者。你不只能制定方向，你还能带着大家冲破阻碍。',
+  '8-4':'你想得深，规划得好，是最有远见的战略家。你能看见别人还没想到的未来，然后提前准备好一切。',
+  '8-5':'你用系统改变世界，把善意变成可以执行的计划。你把"我想让世界更好"变成了"我已经制定了第一步"。',
+  '8-6':'你规划和执行都精通，是最完整的项目实现者。从想法到成果，你能全程负责，一个都不掉链子。',
+  '8-7':'你幕后掌控全局，台前光芒四射，是最有舞台感的组织者。你让每一场活动都成为别人难忘的记忆。'
+};
+
+// ─── STATE ──────────────────────────────────────────────────────────────────
+let scores = new Array(9).fill(0);
+let currentQ = 0;
+let selectedMulti = new Set();
+
+// ─── NAVIGATION ─────────────────────────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startQuiz() {
+  scores = new Array(9).fill(0);
+  currentQ = 0;
+  showScreen('quiz-screen');
+  renderQuestion();
+}
+
+// ─── RENDER QUESTION ────────────────────────────────────────────────────────
+function renderQuestion() {
+  const q = QUESTIONS[currentQ];
+  const total = QUESTIONS.length;
+  const pct = (currentQ / total) * 100;
+
+  document.getElementById('prog-text').textContent = `第 ${currentQ + 1} / ${total} 题`;
+  document.getElementById('prog-bar').style.width = pct + '%';
+  document.getElementById('mod-label').textContent = q.module;
+
+  selectedMulti = new Set();
+
+  let optsHTML = '';
+  if (q.type === 'single') {
+    q.opts.forEach((o, i) => {
+      optsHTML += `<button class="opt" onclick="pickSingle(${i})">${o.t}</button>`;
+    });
+  } else {
+    q.opts.forEach((o, i) => {
+      optsHTML += `
+        <button class="opt" id="opt-${i}" onclick="toggleMulti(${i})">
+          <span class="check" id="chk-${i}"></span>${o.t}
+        </button>`;
+    });
+  }
+
+  const hintHTML = q.hint ? `<div class="q-hint">（${q.hint}）</div>` : '';
+  const nextHTML = q.type === 'multi'
+    ? `<button class="btn-next" id="btn-next" onclick="submitMulti()" disabled>下一题 →</button>`
+    : '';
+
+  document.getElementById('q-card').innerHTML = `
+    <div class="q-text">${q.text}</div>
+    ${hintHTML}
+    <div class="opts">${optsHTML}</div>
+    ${nextHTML}
+  `;
+}
+
+// ─── SINGLE SELECT ──────────────────────────────────────────────────────────
+function pickSingle(idx) {
+  const q = QUESTIONS[currentQ];
+  addScores(q.opts[idx].s);
+  advance();
+}
+
+// ─── MULTI SELECT ───────────────────────────────────────────────────────────
+function toggleMulti(idx) {
+  const q = QUESTIONS[currentQ];
+  const max = q.maxSelect;
+  if (selectedMulti.has(idx)) {
+    selectedMulti.delete(idx);
+  } else {
+    if (selectedMulti.size >= max) return;
+    selectedMulti.add(idx);
+  }
+  // update UI
+  q.opts.forEach((_, i) => {
+    const el = document.getElementById(`opt-${i}`);
+    const chk = document.getElementById(`chk-${i}`);
+    if (selectedMulti.has(i)) {
+      el.classList.add('selected');
+      chk.textContent = '✓';
+    } else {
+      el.classList.remove('selected');
+      chk.textContent = '';
+    }
+  });
+  document.getElementById('btn-next').disabled = selectedMulti.size === 0;
+}
+
+function submitMulti() {
+  const q = QUESTIONS[currentQ];
+  selectedMulti.forEach(idx => addScores(q.opts[idx].s));
+  advance();
+}
+
+// ─── SCORING ────────────────────────────────────────────────────────────────
+function addScores(s) {
+  Object.entries(s).forEach(([k, v]) => { scores[parseInt(k)] += v; });
+}
+
+// ─── ADVANCE ────────────────────────────────────────────────────────────────
+function advance() {
+  currentQ++;
+  if (currentQ < QUESTIONS.length) {
+    renderQuestion();
+  } else {
+    showScreen('calculating-screen');
+    setTimeout(showResults, 1800);
+  }
+}
+
+// ─── RESULTS ────────────────────────────────────────────────────────────────
+function showResults() {
+  const ranked = scores
+    .map((v, i) => ({id: i, score: v}))
+    .sort((a, b) => b.score - a.score);
+  const primary = TYPES[ranked[0].id];
+  const secondary = TYPES[ranked[1].id];
+  const diff12 = ranked[0].score - ranked[1].score;
+  const diff13 = ranked[0].score - ranked[2].score;
+
+  let resultMode = 'normal';
+  if (diff12 < 3) resultMode = 'dual';
+  else if (diff13 > 10) resultMode = 'distinctive';
+
+  showScreen('result-screen');
+  document.getElementById('res-wrap').innerHTML = buildResult(primary, secondary, resultMode, ranked);
+  spawnConfetti();
+}
+
+function buildResult(p, s, mode, ranked) {
+  const comboKey = `${p.id}-${s.id}`;
+  const comboText = COMBOS[comboKey] || `你同时拥有${p.name}和${s.name}的特质，这两种力量在你身上相互补充，让你与众不同。`;
+
+  const strengthsHTML = p.strengths.map(st =>
+    `<li class="strength-item"><span class="s-dot"></span><span>${st}</span></li>`
+  ).join('');
+
+  const interestTagsHTML = p.interests.map(i =>
+    `<span class="tag tag-interest">${i}</span>`
+  ).join('');
+
+  const careerTagsHTML = p.careers.map(c =>
+    `<span class="tag tag-career">${c}</span>`
+  ).join('');
+
+  const actsHTML = p.activities.map(a =>
+    `<div class="act-item">${a}</div>`
+  ).join('');
+
+  const maxScore = ranked[0].score || 1;
+  const topFive = ranked.slice(0, 5);
+  const scoreBarsHTML = topFive.map(r => {
+    const t = TYPES[r.id];
+    const pct = Math.round((r.score / maxScore) * 100);
+    const isCurrent = r.id === p.id;
+    return `
+      <div class="score-row">
+        <span style="width:56px;text-align:right;font-size:.82rem;color:${isCurrent ? '#9B59B6' : '#aaa'};font-weight:${isCurrent ? 700 : 400}">${t.emoji}${t.name}</span>
+        <div class="score-bar-bg">
+          <div class="score-bar-fill" style="width:${pct}%;background:${isCurrent ? 'linear-gradient(90deg,#FF6B9D,#9B59B6)' : 'linear-gradient(90deg,#ddd,#ccc)'}"></div>
+        </div>
+        <span style="width:30px;font-size:.8rem;color:${isCurrent ? '#9B59B6' : '#ccc'}">${pct}%</span>
+      </div>`;
+  }).join('');
+
+  let modeBadge = '';
+  let modeNote = '';
+  if (mode === 'dual') {
+    modeBadge = `<div class="mode-badge mode-dual">⚖️ 双核型</div>`;
+    modeNote = `<div class="mode-note">你的${p.name}和${s.name}两种特质势均力敌——你同时拥有两种人格的核心力量，不同场合会展现出不同的面貌，这让你比大多数人更加全面和灵活。</div>`;
+  } else if (mode === 'distinctive') {
+    modeBadge = `<div class="mode-badge mode-distinctive">✨ 鲜明型</div>`;
+    modeNote = `<div class="mode-note">你的${p.name}特质非常突出——你的个性方向非常清晰，你知道自己是谁、喜欢什么。这种清晰感是一种少见的自知之明。</div>`;
+  }
+
+  return `
+    <div class="res-hero">
+      <div class="res-congrats">✨ 你的探险结果出来了！</div>
+      ${modeBadge}
+      <div class="res-combo">
+        <div class="res-main-block">
+          <div class="res-main-emoji">${p.emoji}</div>
+          <div class="res-main-name">${p.name}</div>
+          <div style="font-size:.75rem;color:#bbb;margin-top:2px">主类型</div>
+        </div>
+        <div class="res-plus">+</div>
+        <div class="res-sub-block">
+          <div class="res-sub-emoji">${s.emoji}</div>
+          <div class="res-sub-name">${s.name}</div>
+          <div class="res-sub-label">副类型</div>
+        </div>
+      </div>
+      <div class="res-tagline">${p.tagline}</div>
+    </div>
+
+    <div class="res-card">
+      <div class="res-card-title">🪞 人格画像</div>
+      <div class="res-portrait">${p.portrait}</div>
+      <div class="res-secondary">${comboText}</div>
+      ${modeNote}
+    </div>
+
+    <div class="res-card">
+      <div class="res-card-title">⚡ 天然优势</div>
+      <ul class="strengths">${strengthsHTML}</ul>
+    </div>
+
+    <div class="res-card">
+      <div class="res-card-title">🧭 兴趣方向 &amp; 职业参考</div>
+      <div class="dir-grid">
+        <div>
+          <div class="dir-col-title interest-title">🌱 适合探索的兴趣方向</div>
+          <div class="tag-row">${interestTagsHTML}</div>
+        </div>
+        <div>
+          <div class="dir-col-title career-title">🚀 长大后可以考虑的职业</div>
+          <div class="tag-row">${careerTagsHTML}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="res-card">
+      <div class="res-card-title">🎯 现在就能做的事</div>
+      <div class="acts">${actsHTML}</div>
+    </div>
+
+    <div class="res-card">
+      <div class="res-card-title">📊 你的人格分布</div>
+      <div style="font-size:.8rem;color:#bbb;margin-bottom:10px">得分最高的5个维度</div>
+      ${scoreBarsHTML}
+    </div>
+
+    <div class="encourage-card">
+      <div class="encourage-text">${p.encouragement}</div>
+    </div>
+
+    <button class="btn-restart" onclick="startQuiz()">🔄 再探险一次</button>
+    <div class="share-tip">📱 截图保存，和好朋友分享你的结果吧！</div>
+  `;
+}
+
+// ─── CONFETTI ───────────────────────────────────────────────────────────────
+function spawnConfetti() {
+  const wrap = document.getElementById('confetti-wrap');
+  wrap.innerHTML = '';
+  const colors = ['#FF6B9D','#9B59B6','#5C9BFF','#2ECC71','#F1C40F','#FF8C42','#FF6B6B'];
+  for (let i = 0; i < 60; i++) {
+    const el = document.createElement('div');
+    el.className = 'cf';
+    el.style.cssText = `
+      left:${Math.random()*100}%;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      animation-duration:${2.5 + Math.random()*2}s;
+      animation-delay:${Math.random()*1.5}s;
+      width:${6+Math.random()*8}px;
+      height:${6+Math.random()*8}px;
+      border-radius:${Math.random()>0.5?'50%':'3px'};
+    `;
+    wrap.appendChild(el);
+  }
+  setTimeout(() => { wrap.innerHTML = ''; }, 5000);
+}
+</script>
+</body>
+</html>
